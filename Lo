@@ -1,0 +1,749 @@
+import React, { useState, useEffect } from ‘react’;
+import { DollarSign, Plane, CreditCard, Building2, Users, ArrowRight, Globe, TrendingUp, PieChart, BarChart3, Calendar } from ‘lucide-react’;
+
+const AmexAirlineModel = () => {
+const [activeTab, setActiveTab] = useState(‘relationships’);
+const [selectedFlow, setSelectedFlow] = useState(‘ticket-purchase’);
+const [selectedAirline, setSelectedAirline] = useState(‘Delta Air Lines’);
+const [timeframe, setTimeframe] = useState(‘annual’);
+const [metrics, setMetrics] = useState({});
+
+const airlines = [
+{
+id: ‘delta’,
+name: ‘Delta Air Lines’,
+type: ‘Primary Partner’,
+strength: 100,
+color: ‘bg-blue-600’,
+code: ‘DAL’
+},
+{
+id: ‘american’,
+name: ‘American Airlines’,
+type: ‘Partner’,
+strength: 60,
+color: ‘bg-red-500’,
+code: ‘AAL’
+},
+{
+id: ‘united’,
+name: ‘United Airlines’,
+type: ‘Partner’,
+strength: 50,
+color: ‘bg-blue-500’,
+code: ‘UAL’
+},
+{
+id: ‘jetblue’,
+name: ‘JetBlue’,
+type: ‘Partner’,
+strength: 40,
+color: ‘bg-indigo-500’,
+code: ‘JBLU’
+},
+{
+id: ‘southwest’,
+name: ‘Southwest’,
+type: ‘Limited Partner’,
+strength: 30,
+color: ‘bg-orange-500’,
+code: ‘LUV’
+}
+];
+
+const financialMetrics = {
+delta: {
+annual: {
+totalRevenue: 7.2,
+cardholders: 12.5,
+milesSold: 3.8,
+interchange: 1.2,
+coBrandRevenue: 4.5,
+loungeVisits: 2.1,
+awardRedemptions: 8.7
+},
+quarterly: {
+totalRevenue: 1.8,
+cardholders: 12.5,
+milesSold: 0.95,
+interchange: 0.3,
+coBrandRevenue: 1.125,
+loungeVisits: 0.525,
+awardRedemptions: 2.175
+}
+},
+american: {
+annual: {
+totalRevenue: 2.8,
+cardholders: 4.2,
+milesSold: 1.5,
+interchange: 0.6,
+coBrandRevenue: 1.8,
+loungeVisits: 0.8,
+awardRedemptions: 3.2
+},
+quarterly: {
+totalRevenue: 0.7,
+cardholders: 4.2,
+milesSold: 0.375,
+interchange: 0.15,
+coBrandRevenue: 0.45,
+loungeVisits: 0.2,
+awardRedemptions: 0.8
+}
+},
+united: {
+annual: {
+totalRevenue: 2.3,
+cardholders: 3.8,
+milesSold: 1.2,
+interchange: 0.5,
+coBrandRevenue: 1.5,
+loungeVisits: 0.6,
+awardRedemptions: 2.8
+},
+quarterly: {
+totalRevenue: 0.575,
+cardholders: 3.8,
+milesSold: 0.3,
+interchange: 0.125,
+coBrandRevenue: 0.375,
+loungeVisits: 0.15,
+awardRedemptions: 0.7
+}
+}
+};
+
+const cashFlows = [
+{
+id: ‘ticket-purchase’,
+title: ‘Ticket Purchase Flow’,
+description: ‘Direct flight booking transactions through AMEX cards’,
+steps: [
+{ party: ‘Cardholder’, action: ‘Books flight using AMEX card’, amount: ‘$500’ },
+{ party: ‘AMEX’, action: ‘Pays airline (minus interchange)’, amount: ‘$490’ },
+{ party: ‘Airline’, action: ‘Receives payment, books revenue’, amount: ‘$490’ },
+{ party: ‘AMEX’, action: ‘Charges cardholder’, amount: ‘$500’ },
+{ party: ‘AMEX’, action: ‘Earns interchange fee’, amount: ‘$10 (2%)’ }
+],
+insights: {
+annualValue: ‘~$15-20B in travel spend’,
+amexRevenue: ‘$300-700M interchange’,
+airlineBenefit: ‘Immediate cash flow’
+}
+},
+{
+id: ‘miles-purchase’,
+title: ‘Miles Purchase by AMEX’,
+description: ‘Bulk miles acquisition for cardholder rewards’,
+steps: [
+{ party: ‘AMEX’, action: ‘Bulk purchases miles from airline’, amount: ‘$2B/year’ },
+{ party: ‘Airline’, action: ‘Sells miles at ~1.5-2¢ per mile’, amount: ‘Immediate cash’ },
+{ party: ‘AMEX’, action: ‘Issues miles to cardholders (spend bonuses)’, amount: ‘Customer acquisition’ },
+{ party: ‘Cardholder’, action: ‘Earns miles on card spend’, amount: ‘1-3x per $1’ },
+{ party: ‘Airline’, action: ‘Liability on balance sheet until redeemed’, amount: ‘Deferred revenue’ }
+],
+insights: {
+annualValue: ‘$3.5-4B with Delta alone’,
+amexRevenue: ‘Card fee revenue > $1B’,
+airlineBenefit: ‘70-80% profit margins’
+}
+},
+{
+id: ‘redemption’,
+title: ‘Miles Redemption Flow’,
+description: ‘Cardholder reward redemption process’,
+steps: [
+{ party: ‘Cardholder’, action: ‘Redeems miles for award ticket’, amount: ‘25K-50K miles’ },
+{ party: ‘Airline’, action: ‘Provides seat (marginal cost)’, amount: ‘$50-100’ },
+{ party: ‘Airline’, action: ‘Clears liability from books’, amount: ‘Revenue recognition’ },
+{ party: ‘Airline’, action: ‘Net profit per redemption’, amount: ‘$200-400’ },
+{ party: ‘AMEX’, action: ‘Customer loyalty maintained’, amount: ‘Retention value’ }
+],
+insights: {
+annualValue: ‘8-10M award tickets’,
+amexRevenue: ‘Increased card retention’,
+airlineBenefit: ‘$375 avg profit per redemption’
+}
+},
+{
+id: ‘cobrand’,
+title: ‘Co-Branded Card Revenue’,
+description: ‘Partnership credit card economics’,
+steps: [
+{ party: ‘Cardholder’, action: ‘Applies for Delta SkyMiles AMEX’, amount: ‘$0-550 annual fee’ },
+{ party: ‘AMEX’, action: ‘Issues card, pays acquisition bonus’, amount: ‘70K-100K miles’ },
+{ party: ‘Delta’, action: ‘Receives payment for miles’, amount: ‘$1,400-2,000’ },
+{ party: ‘Cardholder’, action: ‘Spends on card annually’, amount: ‘$15,000 avg’ },
+{ party: ‘AMEX’, action: ‘Shares interchange with Delta’, amount: ’50% split (~$225)’ }
+],
+insights: {
+annualValue: ‘Delta: $4-6B, AMEX: $2-3B’,
+amexRevenue: ‘Interchange + annual fees’,
+airlineBenefit: ‘Most profitable “route”’
+}
+}
+];
+
+const parties = [
+{
+name: ‘American Express’,
+role: ‘Card Issuer & Network’,
+icon: ‘💳’,
+responsibilities: [
+‘Issue co-branded and proprietary cards’,
+‘Purchase miles in bulk from airline partners’,
+‘Process transactions and collect interchange fees’,
+‘Manage cardholder relationships’,
+‘Share revenue with airline partners’,
+‘Bear credit risk on cardholders’
+],
+keyDesignations: [‘CEO’, ‘Chief Revenue Officer’, ‘Partnership VP’, ‘Treasury’, ‘Risk Management’],
+revenueStreams: [‘Interchange fees’, ‘Annual fees’, ‘Interest income’, ‘Miles margin’]
+},
+{
+name: ‘Airlines (Delta primary)’,
+role: ‘Service Provider & Co-Brand Partner’,
+icon: ‘✈️’,
+responsibilities: [
+‘Sell miles to AMEX at wholesale rates’,
+‘Provide flight services and award seats’,
+‘Manage loyalty program operations’,
+‘Co-market credit cards with AMEX’,
+‘Maintain liability for unredeemed miles’,
+‘Provide partner benefits (lounge access, priority boarding)’
+],
+keyDesignations: [‘CEO’, ‘CFO’, ‘SVP Loyalty Programs’, ‘Revenue Management’, ‘Partnership Director’],
+revenueStreams: [‘Miles sales’, ‘Interchange share’, ‘Ancillary revenue’, ‘Award fees’]
+},
+{
+name: ‘Cardholders/Travelers’,
+role: ‘Customer & Revenue Source’,
+icon: ‘👥’,
+responsibilities: [
+‘Pay annual fees ($0-$695)’,
+‘Make purchases generating interchange’,
+‘Book flights and travel’,
+‘Accumulate and redeem miles’,
+‘Maintain creditworthiness’
+],
+keyDesignations: [‘Premium travelers’, ‘Business travelers’, ‘Leisure travelers’, ‘Small business owners’],
+revenueStreams: [‘Annual fees’, ‘Interest payments’, ‘Foreign transaction fees’]
+},
+{
+name: ‘Airports’,
+role: ‘Infrastructure & Service Provider’,
+icon: ‘🏢’,
+responsibilities: [
+‘Provide terminal space for lounges’,
+‘Lease space to airlines’,
+‘Charge landing fees and gate fees’,
+‘Collect passenger facility charges’,
+‘Provide security and operations’
+],
+keyDesignations: [‘Airport Authority CEO’, ‘Commercial Director’, ‘Operations VP’],
+revenueStreams: [‘Lounge leases’, ‘Landing fees’, ‘Concession revenue’, ‘Parking fees’]
+},
+{
+name: ‘Merchants/Airlines’,
+role: ‘Transaction Acceptors’,
+icon: ‘🏪’,
+responsibilities: [
+‘Accept AMEX cards for payment’,
+‘Pay merchant discount rate (2-3.5%)’,
+‘Process refunds and chargebacks’,
+‘Provide goods/services’
+],
+keyDesignations: [‘CFO’, ‘Treasury’, ‘Revenue Accounting’, ‘Payment Processing’],
+revenueStreams: [‘Ticket sales’, ‘Ancillary services’, ‘Loyalty program benefits’]
+}
+];
+
+useEffect(() => {
+const airlineData = airlines.find(a => a.name === selectedAirline);
+if (airlineData && financialMetrics[airlineData.id]) {
+setMetrics(financialMetrics[airlineData.id][timeframe]);
+}
+}, [selectedAirline, timeframe]);
+
+const formatNumber = (value, type = ‘currency’) => {
+if (type === ‘currency’) {
+return `$${value}B`;
+} else if (type === ‘count’) {
+return `${value}M`;
+}
+return value;
+};
+
+const MetricCard = ({ title, value, type, icon: Icon, change }) => (
+<div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
+<div className="flex items-center justify-between mb-2">
+<div className="flex items-center gap-2">
+<Icon className="w-4 h-4 text-blue-600" />
+<span className="text-sm font-medium text-gray-600">{title}</span>
+</div>
+{change && (
+<span className={`text-xs font-medium ${change > 0 ? 'text-green-600' : 'text-red-600'}`}>
+{change > 0 ? ‘+’ : ‘’}{change}%
+</span>
+)}
+</div>
+<p className="text-2xl font-bold text-gray-900">{formatNumber(value, type)}</p>
+</div>
+);
+
+return (
+<div className="w-full h-full bg-gradient-to-br from-slate-50 to-blue-50 p-6 overflow-auto">
+<div className="max-w-7xl mx-auto">
+<div className="bg-white rounded-lg shadow-lg p-6 mb-6">
+<div className="flex items-center gap-4 mb-4">
+<div className="bg-blue-600 p-3 rounded-lg">
+<CreditCard className="w-8 h-8 text-white" />
+</div>
+<div className="flex-1">
+<h1 className="text-3xl font-bold text-gray-900">AMEX Airline Partnership Ecosystem</h1>
+<p className="text-gray-600">Cash flows, relationships, and party responsibilities</p>
+</div>
+<div className="flex items-center gap-2 bg-gray-100 rounded-lg p-2">
+<Calendar className="w-4 h-4 text-gray-600" />
+<select
+value={timeframe}
+onChange={(e) => setTimeframe(e.target.value)}
+className=“bg-transparent text-sm font-medium text-gray-700 focus:outline-none”
+>
+<option value="annual">Annual View</option>
+<option value="quarterly">Quarterly View</option>
+</select>
+</div>
+</div>
+
+```
+      <div className="flex gap-2 border-b">
+        <button
+          onClick={() => setActiveTab('relationships')}
+          className={`px-4 py-2 font-medium transition-colors ${
+            activeTab === 'relationships'
+              ? 'border-b-2 border-blue-600 text-blue-600'
+              : 'text-gray-600 hover:text-gray-900'
+          }`}
+        >
+          Partner Relationships
+        </button>
+        <button
+          onClick={() => setActiveTab('cashflow')}
+          className={`px-4 py-2 font-medium transition-colors ${
+            activeTab === 'cashflow'
+              ? 'border-b-2 border-blue-600 text-blue-600'
+              : 'text-gray-600 hover:text-gray-900'
+          }`}
+        >
+          Cash Flow Models
+        </button>
+        <button
+          onClick={() => setActiveTab('parties')}
+          className={`px-4 py-2 font-medium transition-colors ${
+            activeTab === 'parties'
+              ? 'border-b-2 border-blue-600 text-blue-600'
+              : 'text-gray-600 hover:text-gray-900'
+          }`}
+        >
+          Parties & Roles
+        </button>
+        <button
+          onClick={() => setActiveTab('analytics')}
+          className={`px-4 py-2 font-medium transition-colors ${
+            activeTab === 'analytics'
+              ? 'border-b-2 border-blue-600 text-blue-600'
+              : 'text-gray-600 hover:text-gray-900'
+          }`}
+        >
+          Analytics
+        </button>
+      </div>
+    </div>
+
+    {activeTab === 'relationships' && (
+      <div className="space-y-6">
+        <div className="bg-white rounded-lg shadow-lg p-6">
+          <div className="flex items-center justify-center mb-8">
+            <div className="bg-blue-600 text-white px-8 py-6 rounded-2xl shadow-xl">
+              <div className="flex items-center gap-3">
+                <Building2 className="w-12 h-12" />
+                <div>
+                  <h2 className="text-2xl font-bold">American Express</h2>
+                  <p className="text-blue-100">Central Hub - 130M+ Cards Worldwide</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-8">
+            <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <Plane className="w-6 h-6" />
+              Airline Partners
+            </h3>
+            <div className="space-y-4">
+              {airlines.map((airline, idx) => (
+                <div 
+                  key={idx} 
+                  className={`bg-gray-50 rounded-lg p-4 hover:shadow-md transition-all cursor-pointer ${
+                    selectedAirline === airline.name ? 'ring-2 ring-blue-500' : ''
+                  }`}
+                  onClick={() => setSelectedAirline(airline.name)}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-3 h-3 rounded-full ${airline.color}`}></div>
+                      <span className="font-semibold text-gray-900">{airline.name}</span>
+                      <span className="text-sm text-gray-600 bg-gray-200 px-2 py-1 rounded">
+                        {airline.type}
+                      </span>
+                      <span className="text-xs text-gray-500 font-mono">{airline.code}</span>
+                    </div>
+                    <span className="text-sm font-medium text-gray-700">
+                      {airline.name === 'Delta Air Lines' ? '$7.2B/year' : 
+                       airline.name === 'American Airlines' ? '$2.8B/year' : 
+                       airline.name === 'United Airlines' ? '$2.3B/year' : '$0.5-1.5B/year'}
+                    </span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div
+                      className={`h-2 rounded-full ${airline.color}`}
+                      style={{ width: `${airline.strength}%` }}
+                    ></div>
+                  </div>
+                  {airline.name === 'Delta Air Lines' && (
+                    <div className="mt-2 text-sm text-gray-600 bg-blue-50 p-2 rounded">
+                      <strong>Exclusive partnership:</strong> Delta SkyMiles cards, lounge access, elite status benefits
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {metrics && Object.keys(metrics).length > 0 && (
+            <div className="mb-8">
+              <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <BarChart3 className="w-6 h-6" />
+                {selectedAirline} Partnership Metrics ({timeframe === 'annual' ? 'Annual' : 'Quarterly'})
+              </h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <MetricCard 
+                  title="Total Revenue" 
+                  value={metrics.totalRevenue} 
+                  type="currency"
+                  icon={DollarSign}
+                  change={5.2}
+                />
+                <MetricCard 
+                  title="Cardholders" 
+                  value={metrics.cardholders} 
+                  type="count"
+                  icon={Users}
+                  change={3.8}
+                />
+                <MetricCard 
+                  title="Miles Sold" 
+                  value={metrics.milesSold} 
+                  type="currency"
+                  icon={TrendingUp}
+                  change={7.1}
+                />
+                <MetricCard 
+                  title="Interchange" 
+                  value={metrics.interchange} 
+                  type="currency"
+                  icon={CreditCard}
+                  change={4.5}
+                />
+              </div>
+            </div>
+          )}
+
+          <div>
+            <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <Globe className="w-6 h-6" />
+              Airport Relationships
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-gray-50 rounded-lg p-4">
+                <h4 className="font-semibold text-gray-900 mb-2">Centurion Lounges</h4>
+                <p className="text-sm text-gray-600 mb-2">30+ locations worldwide</p>
+                <ul className="text-xs text-gray-600 space-y-1">
+                  <li>• AMEX leases space from airports</li>
+                  <li>• Premium experience for Platinum+ cardholders</li>
+                  <li>• Drives card acquisition</li>
+                </ul>
+              </div>
+              <div className="bg-gray-50 rounded-lg p-4">
+                <h4 className="font-semibold text-gray-900 mb-2">Partner Lounges</h4>
+                <p className="text-sm text-gray-600 mb-2">Delta Sky Clubs, Priority Pass</p>
+                <ul className="text-xs text-gray-600 space-y-1">
+                  <li>• Access through co-branded cards</li>
+                  <li>• AMEX pays per-visit fees</li>
+                  <li>• Enhances card value proposition</li>
+                </ul>
+              </div>
+              <div className="bg-gray-50 rounded-lg p-4">
+                <h4 className="font-semibold text-gray-900 mb-2">Merchant Services</h4>
+                <p className="text-sm text-gray-600 mb-2">Airport retailers & restaurants</p>
+                <ul className="text-xs text-gray-600 space-y-1">
+                  <li>• Point-of-sale acceptance</li>
+                  <li>• Merchant discount fees</li>
+                  <li>• Bonus categories for cardholders</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+
+    {activeTab === 'cashflow' && (
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          {cashFlows.map((flow) => (
+            <button
+              key={flow.id}
+              onClick={() => setSelectedFlow(flow.id)}
+              className={`p-4 rounded-lg text-left transition-all ${
+                selectedFlow === flow.id
+                  ? 'bg-blue-600 text-white shadow-lg transform scale-105'
+                  : 'bg-white text-gray-900 hover:shadow-md'
+              }`}
+            >
+              <h3 className="font-bold mb-2">{flow.title}</h3>
+              <p className="text-sm opacity-80">{flow.description}</p>
+            </button>
+          ))}
+        </div>
+
+        {selectedFlow && (
+          <div className="bg-white rounded-lg shadow-lg p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-2xl font-bold text-gray-900">
+                {cashFlows.find(f => f.id === selectedFlow)?.title}
+              </h3>
+              <span className="text-sm text-gray-500">
+                {cashFlows.find(f => f.id === selectedFlow)?.description}
+              </span>
+            </div>
+            
+            <div className="space-y-4">
+              {cashFlows.find(f => f.id === selectedFlow)?.steps.map((step, idx) => (
+                <div key={idx} className="relative">
+                  <div className="flex items-start gap-4">
+                    <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">
+                      {idx + 1}
+                    </div>
+                    <div className="flex-1 bg-gray-50 rounded-lg p-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-semibold text-blue-600">{step.party}</span>
+                        <span className="text-sm font-bold text-green-600">{step.amount}</span>
+                      </div>
+                      <p className="text-gray-700">{step.action}</p>
+                    </div>
+                  </div>
+                  {idx < cashFlows.find(f => f.id === selectedFlow).steps.length - 1 && (
+                    <div className="ml-4 h-6 w-0.5 bg-blue-300"></div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6 bg-blue-50 rounded-lg p-4">
+              <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                <DollarSign className="w-5 h-5 text-blue-600" />
+                Financial Impact Analysis
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                <div>
+                  <p className="font-semibold text-gray-700">Annual Scale</p>
+                  <p className="text-gray-600">{cashFlows.find(f => f.id === selectedFlow)?.insights.annualValue}</p>
+                </div>
+                <div>
+                  <p className="font-semibold text-gray-700">AMEX Benefit</p>
+                  <p className="text-gray-600">{cashFlows.find(f => f.id === selectedFlow)?.insights.amexRevenue}</p>
+                </div>
+                <div>
+                  <p className="font-semibold text-gray-700">Airline Benefit</p>
+                  <p className="text-gray-600">{cashFlows.find(f => f.id === selectedFlow)?.insights.airlineBenefit}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    )}
+
+    {activeTab === 'parties' && (
+      <div className="space-y-6">
+        {parties.map((party, idx) => (
+          <div key={idx} className="bg-white rounded-lg shadow-lg p-6">
+            <div className="flex items-start gap-4 mb-4">
+              <div className="bg-blue-600 p-3 rounded-lg text-2xl">
+                {party.icon}
+              </div>
+              <div className="flex-1">
+                <h3 className="text-xl font-bold text-gray-900">{party.name}</h3>
+                <p className="text-blue-600 font-medium">{party.role}</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div>
+                <h4 className="font-semibold text-gray-900 mb-3">Key Responsibilities</h4>
+                <ul className="space-y-2">
+                  {party.responsibilities.map((resp, ridx) => (
+                    <li key={ridx} className="flex items-start gap-2 text-sm text-gray-700">
+                      <ArrowRight className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+                      <span>{resp}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h4 className="font-semibold text-gray-900 mb-3">Key Designations/Roles</h4>
+                <div className="flex flex-wrap gap-2">
+                  {party.keyDesignations.map((designation, didx) => (
+                    <span
+                      key={didx}
+                      className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium"
+                    >
+                      {designation}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h4 className="font-semibold text-gray-900 mb-3">Revenue Streams</h4>
+                <div className="space-y-2">
+                  {party.revenueStreams.map((stream, sidx) => (
+                    <div key={sidx} className="flex items-center gap-2 text-sm text-gray-700">
+                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                      <span>{stream}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+
+        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg shadow-lg p-6 text-white">
+          <h3 className="text-xl font-bold mb-4">Ecosystem Summary</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div>
+              <p className="font-semibold mb-2">Annual Value Created</p>
+              <p className="text-blue-100">AMEX-Delta partnership alone: $7.2B/year in total value exchange</p>
+            </div>
+            <div>
+              <p className="font-semibold mb-2">Win-Win-Win Model</p>
+              <p className="text-blue-100">AMEX gets customers, airlines get cash upfront, travelers get rewards</p>
+            </div>
+            <div>
+              <p className="font-semibold mb-2">Scale Impact</p>
+              <p className="text-blue-100">130M+ AMEX cards, billions in travel spend processed annually</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+
+    {activeTab === 'analytics' && (
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white rounded-lg shadow-lg p-6">
+            <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <TrendingUp className="w-6 h-6" />
+              Partnership Performance
+            </h3>
+            <div className="space-y-4">
+              {airlines.map((airline) => (
+                <div key={airline.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-3 h-3 rounded-full ${airline.color}`}></div>
+                    <span className="font-medium">{airline.name}</span>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-gray-900">
+                      {airline.name === 'Delta Air Lines' ? '$7.2B' :
+                       airline.name === 'American Airlines' ? '$2.8B' :
+                       airline.name === 'United Airlines' ? '$2.3B' : '$0.5-1.5B'}
+                    </p>
+                    <p className="text-sm text-green-600">+{airline.strength / 10}% YoY</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-white rounded-lg shadow-lg p-6">
+            <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <PieChart className="w-6 h-6" />
+              Revenue Distribution
+            </h3>
+            <div className="space-y-3">
+              {[
+                { label: 'Co-brand Cards', value: 45, color: 'bg-blue-500' },
+                { label: 'Miles Sales', value: 30, color: 'bg-green-500' },
+                { label: 'Interchange', value: 15, color: 'bg-purple-500' },
+                { label: 'Annual Fees', value: 10, color: 'bg-orange-500' }
+              ].map((item, idx) => (
+                <div key={idx} className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className={`w-3 h-3 rounded-full ${item.color}`}></div>
+                    <span className="text-sm font-medium">{item.label}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-32 bg-gray-200 rounded-full h-2">
+                      <div 
+                        className={`h-2 rounded-full ${item.color}`}
+                        style={{ width: `${item.value}%` }}
+                      ></div>
+                    </div>
+                    <span className="text-sm font-bold w-8">{item.value}%</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg shadow-lg p-6">
+          <h3 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+            <BarChart3 className="w-6 h-6" />
+            Key Partnership Metrics
+          </h3>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="text-center p-4 bg-blue-50 rounded-lg">
+              <p className="text-2xl font-bold text-blue-600">12.5M</p>
+              <p className="text-sm text-gray-600">Delta Cardholders</p>
+            </div>
+            <div className="text-center p-4 bg-green-50 rounded-lg">
+              <p className="text-2xl font-bold text-green-600">$3.8B</p>
+              <p className="text-sm text-gray-600">Miles Sold to AMEX</p>
+            </div>
+            <div className="text-center p-4 bg-purple-50 rounded-lg">
+              <p className="text-2xl font-bold text-purple-600">8.7M</p>
+              <p className="text-sm text-gray-600">Award Redemptions</p>
+            </div>
+            <div className="text-center p-4 bg-orange-50 rounded-lg">
+              <p className="text-2xl font-bold text-orange-600">2.1M</p>
+              <p className="text-sm text-gray-600">Lounge Visits</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+</div>
+```
+
+);
+};
+
+export default AmexAirlineModel;
